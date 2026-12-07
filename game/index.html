@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Keeper's Lamp — a point-and-click story</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14101d; color: #f2e8d5; font-family: Georgia, 'Times New Roman', serif; }
+  #app { width: 1280px; margin: 0 auto; padding: 12px 16px 20px; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 4px 2px 10px; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: 1px; color: #ffd98a; }
+  header p { margin: 0; font-size: 15px; font-style: italic; color: #c9b896; }
+  #stage { position: relative; border: 3px solid #6b4a2f; border-radius: 10px; overflow: hidden; background: #2c2a55; }
+  #scene { display: block; width: 100%; height: auto; }
+  .hotspot { outline: none; }
+  .hotspot:focus { opacity: 0.25; stroke: #ffd98a; stroke-width: 4; }
+  .hotspot:hover { opacity: 0.18; }
+  #dialogue {
+    position: absolute; left: 24px; right: 24px; bottom: 18px; min-height: 64px;
+    padding: 14px 18px; border-radius: 8px; background: rgba(20, 14, 26, 0.92);
+    border: 2px solid #c9963c; font-size: 18px; line-height: 1.45; display: none;
+  }
+  #dialogue.open { display: block; }
+  #win-banner {
+    position: absolute; left: 0; right: 0; top: 34px; text-align: center; display: none;
+    font-size: 26px; color: #ffe9a8; text-shadow: 0 2px 8px #000; letter-spacing: 1px;
+  }
+  #win-banner.show { display: block; }
+  #hint { padding: 8px 2px 0; font-size: 14px; color: #c9b896; font-style: italic; min-height: 22px; }
+  #bottom { display: flex; gap: 16px; margin-top: 10px; }
+  #inventory { flex: 1; display: flex; gap: 12px; padding: 10px; border: 2px solid #6b4a2f; border-radius: 8px; background: #241a12; }
+  .slot {
+    flex: 1; min-height: 74px; padding: 8px 10px; border: 2px dashed #6b4a2f; border-radius: 6px;
+    background: #1a120c; cursor: pointer; text-align: center;
+  }
+  .slot.owned { border-style: solid; border-color: #c9963c; background: #2e2214; }
+  .slot.selected { outline: 3px solid #ffd98a; }
+  .slot .item-icon { font-size: 28px; display: block; }
+  .slot .item-name { font-size: 15px; color: #ffd98a; display: block; margin-top: 2px; }
+  .slot .item-blurb { font-size: 12px; color: #c9b896; display: block; }
+  #log-panel { flex: 1; padding: 10px 14px; border: 2px solid #6b4a2f; border-radius: 8px; background: #241a12; }
+  #log-panel h2 { margin: 0 0 6px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #c9963c; }
+  #log { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; color: #e8dcc0; }
+  footer { margin-top: 12px; font-size: 13px; color: #8a7a5e; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>The Keeper's Lamp</h1>
+    <p>Light the lamp before the ship reaches the rocks.</p>
+  </header>
+  <div id="stage">
+    <svg id="scene" role="img" aria-label="The lamp room of a lighthouse at dusk"></svg>
+    <div id="win-banner">The light is lit — the ship is safe.</div>
+    <div id="dialogue" role="status"></div>
+  </div>
+  <div id="hint" aria-live="polite"></div>
+  <div id="bottom">
+    <div id="inventory" aria-label="Inventory">
+      <div class="slot" data-item="oil" tabindex="0" role="button" aria-label="Oil Can">
+        <span class="item-icon"><svg width="34" height="30" viewBox="0 0 34 30"><rect x="4" y="10" width="20" height="16" rx="4" fill="#8a6d3b" stroke="#5d4a26" stroke-width="2"/><rect x="10" y="4" width="8" height="7" rx="2" fill="#6d5630"/><path d="M24 14 L31 8 L33 11 L26 18 Z" fill="#a8854a" stroke="#5d4a26" stroke-width="1.5"/></svg></span><span class="item-name">???</span><span class="item-blurb">An oil can, somewhere in this room.</span>
+      </div>
+      <div class="slot" data-item="matches" tabindex="0" role="button" aria-label="Matches">
+        <span class="item-icon"><svg width="34" height="30" viewBox="0 0 34 30"><rect x="4" y="8" width="26" height="16" rx="3" fill="#a03d2d" stroke="#6d281d" stroke-width="2"/><path d="M17 4 q6 6 0 10 q-6 -4 0 -10" fill="#ff9d2e" stroke="#c96a12" stroke-width="1.5"/></svg></span><span class="item-name">???</span><span class="item-blurb">A box of matches, somewhere in this room.</span>
+      </div>
+    </div>
+    <div id="log-panel">
+      <h2>Keeper's Log</h2>
+      <ol id="log"></ol>
+    </div>
+  </div>
+  <footer>Click a glowing hotspot, or press Tab to move and Enter to use it. Press 1 or 2 to pick an inventory item. Esc closes Mara's words. No sound — the sea is loud enough.</footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
