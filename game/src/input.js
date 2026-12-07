@@ -14,6 +14,9 @@ export function bindHotspots(svg, onActivate) {
     const target = event.target.closest('[data-hotspot]');
     if (target) {
       event.preventDefault();
+      // Do not let the key reach the document handler, or the hotspot
+      // would activate twice (once here, once via Tab focus + Enter).
+      event.stopPropagation();
       onActivate(target.getAttribute('data-hotspot'));
     }
   });
@@ -43,7 +46,7 @@ export function bindKeyboard(doc, hooks) {
       hooks.onEnter();
       return;
     }
-    if (event.key === '1' || event.key === '2') {
+    if (event.key === '1' || event.key === '2' || event.key === '3') {
       hooks.onNumber(Number(event.key));
     }
   });

@@ -3,12 +3,13 @@
 // is small on purpose: four hotspots, two items, one lamp, one win.
 
 import { HOTSPOTS, ITEMS, DIALOGUE, LOG_LINES, WIN_TEXT } from './config.js';
-import { createState, hasItem, addItem, selectItem, setLamp, checkWin, logEvent } from './state.js';
+import { createState, hasItem, addItem, selectItem, setLamp, checkWin, logEvent, advanceTide } from './state.js';
 import { buildScene } from './scene.js';
 import { showDialogue, hideDialogue, dialogueOpen } from './dialogue.js';
 import { bindHotspots, bindInventory, bindKeyboard } from './input.js';
 import { renderAll } from './render.js';
 import { applyShot } from './shots.js';
+import { blip } from './sound.js';
 
 const state = createState();
 const svg = document.getElementById('scene');
@@ -20,6 +21,7 @@ renderAll(state);
 
 function say(text) {
   showDialogue(dialogueBox, text);
+  blip(330, 0.05);
   renderAll(state);
 }
 
@@ -38,29 +40,45 @@ function activateHotspot(id) {
     case 'lamp':
       if (state.lamp === 'lit') say(DIALOGUE.lampLit);
       else if (state.lamp === 'filled') say(DIALOGUE.lampFilled);
-      else say(DIALOGUE.lampNoOil);
+      else if (state.lamp === 'cleaned') say(DIALOGUE.lampCleaned);
+      else say(DIALOGUE.lampSooty);
       break;
     case 'oilcan':
       if (hasItem(state, 'oil')) {
-        say(DIALOGUE.oilPicked);
+        say(DIALOGUE.oilPickedAgain);
       } else {
         addItem(state, 'oil', LOG_LINES.oilPicked);
+        advanceTide(state);
+        blip(660, 0.07);
         say(DIALOGUE.oilPicked);
       }
       renderAll(state);
       break;
     case 'matches':
       if (hasItem(state, 'matches')) {
-        say(DIALOGUE.matchesPicked);
+        say(DIALOGUE.matchesPickedAgain);
       } else {
         addItem(state, 'matches', LOG_LINES.matchesPicked);
+        advanceTide(state);
+        blip(660, 0.07);
         say(DIALOGUE.matchesPicked);
+      }
+      renderAll(state);
+      break;
+    case 'rag':
+      if (hasItem(state, 'rag')) {
+        say(DIALOGUE.ragPickedAgain);
+      } else {
+        addItem(state, 'rag', LOG_LINES.ragPicked);
+        blip(660, 0.07);
+        say(DIALOGUE.ragPicked);
       }
       renderAll(state);
       break;
     case 'window':
       if (state.won) say(DIALOGUE.windowWon);
       else if (state.lamp === 'lit') say(DIALOGUE.windowLit);
+      else if (state.tide >= 2) say(DIALOGUE.windowNear);
       else say(DIALOGUE.windowEarly);
       break;
     default:
@@ -71,10 +89,24 @@ function activateHotspot(id) {
 function useItemOn(hotspotId, itemId) {
   const item = ITEMS.find((entry) => entry.id === itemId);
   state.selected = null;
-  if (hotspotId === 'lamp' && itemId === 'oil') {
+  if (hotspotId === 'lamp' && itemId === 'rag') {
     if (state.lamp === 'empty') {
+      setLamp(state, 'cleaned', LOG_LINES.ragUsed);
+      blip(520, 0.08);
+      say(DIALOGUE.ragUsed);
+    } else if (state.lamp === 'cleaned') {
+      say(DIALOGUE.lampCleaned);
+    } else {
+      say(DIALOGUE.ragWrong);
+    }
+  } else if (hotspotId === 'lamp' && itemId === 'oil') {
+    if (state.lamp === 'cleaned') {
       setLamp(state, 'filled', LOG_LINES.oilUsed);
+      advanceTide(state);
+      blip(520, 0.08);
       say(DIALOGUE.oilUsed);
+    } else if (state.lamp === 'empty') {
+      say(DIALOGUE.lampSooty);
     } else {
       say(DIALOGUE.oilWrong);
     }
@@ -82,6 +114,7 @@ function useItemOn(hotspotId, itemId) {
     if (state.lamp === 'filled') {
       setLamp(state, 'lit', LOG_LINES.matchesUsed);
       const won = checkWin(state);
+      blip(880, 0.15);
       say(won ? `${DIALOGUE.matchesUsed} ${WIN_TEXT}` : DIALOGUE.matchesUsed);
     } else if (state.lamp === 'lit') {
       say(DIALOGUE.lampLitAgain);
@@ -90,6 +123,8 @@ function useItemOn(hotspotId, itemId) {
     }
   } else if (hotspotId === 'window' && itemId === 'matches') {
     say(DIALOGUE.matchesWrong);
+  } else if (itemId === 'rag') {
+    say(DIALOGUE.ragWrong);
   } else {
     logEvent(state, `Tried the ${item.name} on the ${hotspotId}. Nothing happened.`);
     say(DIALOGUE.generic);

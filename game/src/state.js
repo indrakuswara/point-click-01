@@ -10,8 +10,11 @@ export function createState() {
     inventory: [],
     // Which inventory item is selected for use, or null.
     selected: null,
-    // Lamp progress: 'empty' -> 'filled' -> 'lit'.
+    // Lamp progress: 'empty' -> 'cleaned' -> 'filled' -> 'lit'.
     lamp: 'empty',
+    // The tide rises with every story beat (0..3): the ship creeps
+    // closer to the rocks until the lamp is lit.
+    tide: 0,
     // Has the win banner been shown?
     won: false,
     // Which hotspot the keyboard focus is on (index into HOTSPOTS).
@@ -46,6 +49,15 @@ export function logEvent(state, line) {
 export function setLamp(state, stage, logLine) {
   state.lamp = stage;
   if (logLine) logEvent(state, logLine);
+}
+
+// The tide rises one step after each story beat, never past high tide.
+// It is the game's clock: every useful thing the player does also brings
+// the ship closer to the rocks, until the lamp is lit.
+export function advanceTide(state) {
+  if (state.lamp === 'lit' || state.tide >= 3) return;
+  state.tide += 1;
+  logEvent(state, LOG_LINES.tideRise);
 }
 
 // The lamp is lit and the ship is safe: the one win condition.

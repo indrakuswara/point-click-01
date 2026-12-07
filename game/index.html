@@ -14,8 +14,30 @@
   #stage { position: relative; border: 3px solid #6b4a2f; border-radius: 10px; overflow: hidden; background: #2c2a55; }
   #scene { display: block; width: 100%; height: auto; }
   .hotspot { outline: none; }
-  .hotspot:focus { opacity: 0.25; stroke: #ffd98a; stroke-width: 4; }
+  .hotspot:focus { opacity: 0.25; stroke: #ffd98a; stroke-width: 4; animation: hotspotPulse 1.2s ease-in-out infinite; }
   .hotspot:hover { opacity: 0.18; }
+  @keyframes hotspotPulse { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.32; } }
+  /* The living scene: drifting clouds, sliding waves, kettle steam,
+     a flickering flame once lit, and a beam that breathes. */
+  .cloud-a { animation: drift 46s linear infinite alternate; }
+  .cloud-b { animation: drift 61s linear infinite alternate-reverse; }
+  @keyframes drift { from { transform: translateX(-24px); } to { transform: translateX(28px); } }
+  .wave.w1 { animation: slide 9s ease-in-out infinite alternate; }
+  .wave.w2 { animation: slide 12s ease-in-out infinite alternate-reverse; }
+  .wave.w3 { animation: slide 7s ease-in-out infinite alternate; }
+  .wave.w4 { animation: slide 11s ease-in-out infinite alternate-reverse; }
+  @keyframes slide { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+  .steam { animation: steamRise 3s ease-in-out infinite alternate; }
+  @keyframes steamRise { from { opacity: 0.3; } to { opacity: 0.7; } }
+  #lamp-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 0.5s ease-in-out infinite alternate; }
+  @keyframes flicker { from { transform: scaleY(0.92) scaleX(1); } to { transform: scaleY(1.08) scaleX(0.96); } }
+  #beam.sweeping .beam-sweep { animation: beamBreathe 2.4s ease-in-out infinite alternate; }
+  @keyframes beamBreathe { from { opacity: 0.12; } to { opacity: 0.4; } }
+  #tide-gauge { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; font-style: italic; color: #c9b896; }
+  #tide-gauge .pip { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #6b4a2f; background: #241a12; display: inline-block; }
+  #tide-gauge .pip.on { background: #ffd98a; border-color: #c9963c; }
+  #tide-gauge.danger { color: #ffb08a; }
+  #tide-gauge.danger .pip.on { background: #e0653a; border-color: #e0653a; }
   #dialogue {
     position: absolute; left: 24px; right: 24px; bottom: 18px; min-height: 64px;
     padding: 14px 18px; border-radius: 8px; background: rgba(20, 14, 26, 0.92);
@@ -27,6 +49,7 @@
     font-size: 26px; color: #ffe9a8; text-shadow: 0 2px 8px #000; letter-spacing: 1px;
   }
   #win-banner.show { display: block; }
+  #win-banner .win-sub { display: block; font-size: 16px; color: #e8dcc0; margin-top: 6px; letter-spacing: 0; }
   #hint { padding: 8px 2px 0; font-size: 14px; color: #c9b896; font-style: italic; min-height: 22px; }
   #bottom { display: flex; gap: 16px; margin-top: 10px; }
   #inventory { flex: 1; display: flex; gap: 12px; padding: 10px; border: 2px solid #6b4a2f; border-radius: 8px; background: #241a12; }
@@ -50,10 +73,11 @@
   <header>
     <h1>The Keeper's Lamp</h1>
     <p>Light the lamp before the ship reaches the rocks.</p>
+    <div id="tide-gauge" aria-live="polite"><span id="tide-label">The tide is still out.</span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
   </header>
   <div id="stage">
     <svg id="scene" role="img" aria-label="The lamp room of a lighthouse at dusk"></svg>
-    <div id="win-banner">The light is lit — the ship is safe.</div>
+    <div id="win-banner">The light is lit — the ship is safe.<span class="win-sub">The beam turns over the dark water, and the ship slides past the rocks.</span></div>
     <div id="dialogue" role="status"></div>
   </div>
   <div id="hint" aria-live="polite"></div>
@@ -65,13 +89,16 @@
       <div class="slot" data-item="matches" tabindex="0" role="button" aria-label="Matches">
         <span class="item-icon"><svg width="34" height="30" viewBox="0 0 34 30"><rect x="4" y="8" width="26" height="16" rx="3" fill="#a03d2d" stroke="#6d281d" stroke-width="2"/><path d="M17 4 q6 6 0 10 q-6 -4 0 -10" fill="#ff9d2e" stroke="#c96a12" stroke-width="1.5"/></svg></span><span class="item-name">???</span><span class="item-blurb">A box of matches, somewhere in this room.</span>
       </div>
+      <div class="slot" data-item="rag" tabindex="0" role="button" aria-label="Cleaning Rag">
+        <span class="item-icon"><svg width="34" height="30" viewBox="0 0 34 30"><path d="M6 4 L28 4 L25 26 q-9 4 -16 0 Z" fill="#9a9a92" stroke="#6d6d64" stroke-width="2"/><path d="M10 12 q7 5 14 0 M9 20 q8 5 16 0" fill="none" stroke="#7a7a70" stroke-width="2"/></svg></span><span class="item-name">???</span><span class="item-blurb">A grey rag, hanging on a peg.</span>
+      </div>
     </div>
     <div id="log-panel">
       <h2>Keeper's Log</h2>
       <ol id="log"></ol>
     </div>
   </div>
-  <footer>Click a glowing hotspot, or press Tab to move and Enter to use it. Press 1 or 2 to pick an inventory item. Esc closes Mara's words. No sound — the sea is loud enough.</footer>
+  <footer>Click a glowing hotspot, or press Tab to move and Enter to use it. Press 1, 2 or 3 to pick an inventory item. Esc closes Mara's words. Soft blips mark each step — the sea does the rest.</footer>
 </div>
 <script type="module" src="./src/main.js"></script>
 </body>

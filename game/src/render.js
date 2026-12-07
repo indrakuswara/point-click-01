@@ -2,7 +2,7 @@
 // Every visible change (lamp glow, beam, ship, inventory, log, hotspot
 // hints) goes through here, so a screenshot always shows the true state.
 
-import { HOTSPOTS, ITEMS } from './config.js';
+import { HOTSPOTS, ITEMS, TIDE_LABELS } from './config.js';
 
 function byId(id) {
   return document.getElementById(id);
@@ -15,6 +15,7 @@ export function renderAll(state) {
   renderLog(state);
   renderHints(state);
   renderWin(state);
+  renderTide(state);
 }
 
 function renderLamp(state) {
@@ -28,31 +29,53 @@ function renderLamp(state) {
     glass.setAttribute('fill', '#ffe9a8');
     if (flame) flame.setAttribute('opacity', '1');
     beam.setAttribute('opacity', '1');
+    beam.classList.add('sweeping');
   } else if (state.lamp === 'filled') {
     glow.setAttribute('opacity', '0.12');
     glass.setAttribute('fill', '#5a4a2a');
     if (flame) flame.setAttribute('opacity', '0');
     beam.setAttribute('opacity', '0');
+    beam.classList.remove('sweeping');
+  } else if (state.lamp === 'cleaned') {
+    glow.setAttribute('opacity', '0.06');
+    glass.setAttribute('fill', '#4a5468');
+    if (flame) flame.setAttribute('opacity', '0');
+    beam.setAttribute('opacity', '0');
+    beam.classList.remove('sweeping');
   } else {
     glow.setAttribute('opacity', '0');
     glass.setAttribute('fill', '#2c3248');
     if (flame) flame.setAttribute('opacity', '0');
     beam.setAttribute('opacity', '0');
+    beam.classList.remove('sweeping');
   }
 }
 
 function renderShip(state) {
   const ship = byId('ship');
   if (!ship) return;
-  // Once the lamp is lit the ship turns away from the rocks: it slides
-  // right and its sails catch the light.
+  // Until the lamp is lit the ship creeps toward the rocks with the tide:
+  // each story beat brings it visibly closer. Once lit it turns away.
   if (state.lamp === 'lit') {
     ship.setAttribute('transform', 'translate(1000 296)');
     ship.setAttribute('opacity', '0.95');
   } else {
-    ship.setAttribute('transform', 'translate(880 300)');
+    const x = 880 + state.tide * 22;
+    ship.setAttribute('transform', `translate(${x} ${300 - state.tide})`);
     ship.setAttribute('opacity', '1');
   }
+}
+
+// The tide gauge in the header: four pips, one per story beat, and a
+// label that says how close the ship is to the rocks.
+function renderTide(state) {
+  const gauge = byId('tide-gauge');
+  if (!gauge) return;
+  const pips = gauge.querySelectorAll('.pip');
+  pips.forEach((pip, i) => pip.classList.toggle('on', i < state.tide));
+  const label = byId('tide-label');
+  if (label) label.textContent = state.lamp === 'lit' ? 'The ship is safe.' : TIDE_LABELS[state.tide];
+  gauge.classList.toggle('danger', state.tide >= 2 && state.lamp !== 'lit');
 }
 
 function renderInventory(state) {
@@ -87,7 +110,7 @@ function renderHints(state) {
   if (!hint) return;
   const spot = HOTSPOTS[state.focusIndex % HOTSPOTS.length];
   hint.textContent = state.selected
-    ? `Using ${ITEMS.find((i) => i.id === state.selected).name} — click a hotspot, or press 1 / 2 to put it away.`
+    ? `Using ${ITEMS.find((i) => i.id === state.selected).name} — click a hotspot, or press 1 / 2 / 3 to put it away.`
     : `Focused: ${spot.label} — ${spot.hint} (Tab to move, Enter to use.)`;
 }
 

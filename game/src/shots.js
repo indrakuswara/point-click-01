@@ -9,24 +9,33 @@
 //   win      — the lamp lit, the beam turning, the ship safe.
 
 import { DIALOGUE, LOG_LINES } from './config.js';
-import { addItem, setLamp, checkWin, logEvent } from './state.js';
+import { addItem, setLamp, checkWin, logEvent, advanceTide } from './state.js';
 import { showDialogue } from './dialogue.js';
 
 export function applyShot(state, dialogueBox, shot) {
   if (shot === 'dialogue') {
-    showDialogue(dialogueBox, DIALOGUE.lampEmpty);
+    showDialogue(dialogueBox, DIALOGUE.lampSooty);
     return;
   }
   if (shot === 'use') {
+    addItem(state, 'rag', LOG_LINES.ragPicked);
+    setLamp(state, 'cleaned', LOG_LINES.ragUsed);
     addItem(state, 'oil', LOG_LINES.oilPicked);
+    advanceTide(state);
     setLamp(state, 'filled', LOG_LINES.oilUsed);
+    advanceTide(state);
     showDialogue(dialogueBox, DIALOGUE.lampFilled);
     return;
   }
   if (shot === 'win') {
+    addItem(state, 'rag', LOG_LINES.ragPicked);
+    setLamp(state, 'cleaned', LOG_LINES.ragUsed);
     addItem(state, 'oil', LOG_LINES.oilPicked);
-    addItem(state, 'matches', LOG_LINES.matchesPicked);
+    advanceTide(state);
     setLamp(state, 'filled', LOG_LINES.oilUsed);
+    advanceTide(state);
+    addItem(state, 'matches', LOG_LINES.matchesPicked);
+    advanceTide(state);
     setLamp(state, 'lit', LOG_LINES.matchesUsed);
     checkWin(state);
     logEvent(state, LOG_LINES.won);

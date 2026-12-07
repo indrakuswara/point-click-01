@@ -39,11 +39,19 @@ function paintSky(svg) {
     el('circle', { cx: x, cy: y, r, fill: '#fff6d8' }, svg);
   }
   el('rect', { x: 0, y: 300, width: 1280, height: 120, fill: 'url(#sea)' }, svg);
-  // Sea shimmer lines.
-  for (const y of [320, 345, 370, 395]) {
-    el('rect', { x: 40 + (y % 90), y, width: 220, height: 3, rx: 1.5, fill: '#7d8fb5', opacity: '0.5' }, svg);
-    el('rect', { x: 700 + (y % 70), y, width: 180, height: 3, rx: 1.5, fill: '#7d8fb5', opacity: '0.4' }, svg);
+  // Drifting clouds, slow enough to read as weather, not weather effects.
+  const cloudA = el('g', { class: 'cloud cloud-a' }, svg);
+  el('ellipse', { cx: 300, cy: 90, rx: 90, ry: 22, fill: '#d8c9e8', opacity: '0.35' }, cloudA);
+  el('ellipse', { cx: 360, cy: 78, rx: 60, ry: 18, fill: '#e8dff2', opacity: '0.3' }, cloudA);
+  const cloudB = el('g', { class: 'cloud cloud-b' }, svg);
+  el('ellipse', { cx: 950, cy: 130, rx: 110, ry: 20, fill: '#c9b8d8', opacity: '0.3' }, cloudB);
+  el('ellipse', { cx: 1010, cy: 118, rx: 70, ry: 16, fill: '#ddd2e8', opacity: '0.28' }, cloudB);
+  // Sea waves: long crests that slide sideways, so the water never sits still.
+  for (const [y, len, cls] of [[325, 300, 'wave w1'], [352, 240, 'wave w2'], [380, 320, 'wave w3'], [405, 200, 'wave w4']]) {
+    el('path', { d: `M-80 ${y} q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0`, fill: 'none', stroke: '#7d8fb5', 'stroke-width': 3, opacity: '0.45', class: cls }, svg);
   }
+  // Keep one shimmer line near the low sun for the sunset glitter.
+  el('rect', { x: 980, y: 340, width: 220, height: 3, rx: 1.5, fill: '#ffd98a', opacity: '0.35' }, svg);
 }
 
 function paintShipAndRocks(svg) {
@@ -84,6 +92,29 @@ function paintRoom(svg) {
   el('rect', { x: 1166, y: 516, width: 14, height: 120, fill: '#54371f' }, svg);
   el('rect', { x: 1020, y: 516, width: 140, height: 44, rx: 4, fill: '#7a5236' }, svg);
   paintMatchbox(svg, 1030, 440);
+  // A brass kettle steaming on the desk, and a wall chart of the coast.
+  const kettle = el('g', { id: 'kettle', transform: 'translate(1130 458)' }, svg);
+  el('path', { d: 'M0 30 q0 -22 18 -22 q18 0 18 22 Z', fill: '#3a3a3a', stroke: '#1c1c1c', 'stroke-width': 2 }, kettle);
+  el('path', { d: 'M36 12 L48 4', fill: 'none', stroke: '#3a3a3a', 'stroke-width': 4, 'stroke-linecap': 'round' }, kettle);
+  el('path', { d: 'M0 18 q-10 4 -6 14', fill: 'none', stroke: '#3a3a3a', 'stroke-width': 4, 'stroke-linecap': 'round' }, kettle);
+  el('path', { d: 'M14 -8 q4 -10 0 -18 M24 -8 q4 -10 0 -18', fill: 'none', stroke: '#cdd8ea', 'stroke-width': 2.5, opacity: '0.6', class: 'steam' }, kettle);
+  el('rect', { x: 770, y: 450, width: 130, height: 96, rx: 6, fill: '#e8dcc0', stroke: '#6b4a2f', 'stroke-width': 5 }, svg);
+  el('path', { d: 'M785 530 q20 -18 40 -8 q20 12 45 -6 q15 -10 15 -28', fill: 'none', stroke: '#3d4a6b', 'stroke-width': 3 }, svg);
+  el('circle', { cx: 800, cy: 500, r: 5, fill: '#a03d2d' }, svg);
+  el('circle', { cx: 855, cy: 480, r: 5, fill: '#a03d2d' }, svg);
+  el('text', { x: 835, y: 470, 'text-anchor': 'middle', 'font-size': 12, 'font-family': 'Georgia, serif', fill: '#5d4a26' }, svg).textContent = 'THE COAST';
+  // A worn rug under the lamp, and the rag on its peg by the window.
+  el('ellipse', { cx: 640, cy: 690, rx: 210, ry: 22, fill: '#7a2d20', opacity: '0.55' }, svg);
+  el('ellipse', { cx: 640, cy: 690, rx: 150, ry: 14, fill: '#a03d2d', opacity: '0.5' }, svg);
+  el('circle', { cx: 370, cy: 350, r: 6, fill: '#c9963c' }, svg);
+  paintRag(svg, 338, 356);
+}
+
+function paintRag(svg, x, y) {
+  const rag = el('g', { id: 'rag-art', transform: `translate(${x} ${y})` }, svg);
+  el('path', { d: 'M8 0 L58 0 L52 100 q-22 10 -44 0 Z', fill: '#9a9a92', stroke: '#6d6d64', 'stroke-width': 2.5 }, rag);
+  el('path', { d: 'M14 20 q18 12 36 0 M12 50 q20 12 40 0 M14 78 q18 10 36 0', fill: 'none', stroke: '#7a7a70', 'stroke-width': 2.5 }, rag);
+  el('circle', { cx: 33, cy: 4, r: 5, fill: '#6d6d64' }, rag);
 }
 
 function paintOilCan(svg, x, y) {
@@ -117,6 +148,8 @@ function paintLamp(svg) {
   const beam = el('g', { id: 'beam', opacity: '0' }, svg);
   el('path', { d: 'M640 225 L1280 60 L1280 330 Z', fill: '#ffe9a8', opacity: '0.28' }, beam);
   el('path', { d: 'M640 225 L0 120 L0 300 Z', fill: '#ffe9a8', opacity: '0.18' }, beam);
+  // A brighter core to the beam that breathes once the lamp burns.
+  el('path', { d: 'M640 225 L1280 170 L1280 270 Z', fill: '#ffe9a8', class: 'beam-sweep' }, beam);
 }
 
 function paintKeeper(svg) {
